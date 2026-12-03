@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Pulse — значки уровней</title>
+  <style>
+    body { margin: 0; padding: 28px; background: #121212; color: #ccc; font: 14px system-ui, sans-serif; }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: #777; margin: 28px 0 12px; }
+    .row { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+    .cell { display: grid; justify-items: center; gap: 6px; font-size: 11px; color: #777; }
+    .s128 svg { width: 96px; height: 96px; } .s48 svg { width: 48px; height: 48px; }
+    .s24 svg { width: 24px; height: 24px; } .s16 svg { width: 16px; height: 16px; }
+    .site svg { width: 32px; height: 32px; }
+  </style>
+</head>
+<body>
+  <h2>Крупно</h2><div class="row s128" id="big"></div>
+  <h2>48 px</h2><div class="row s48" id="mid"></div>
+  <h2>24 px (как в списках)</h2><div class="row s24" id="small"></div>
+  <h2>16 px</h2><div class="row s16" id="tiny"></div>
+  <h2>Подмена на «сайте» (фейковые svg.SkillIcon с title)</h2><div class="row site" id="site"></div>
+
+  <script src="/dev/mock.js"></script>
+  <script src="/src/shared/settings.js"></script>
+  <script src="/src/content/core.js"></script>
+  <script src="/src/content/levels.js"></script>
+  <script>
+    const P = globalThis.Pulse;
+    P.settings.levelBadges = true;
+    for (const [id, cap] of [['big', true], ['mid', false], ['small', false], ['tiny', false]]) {
+      document.getElementById(id).innerHTML = Array.from({ length: 10 }, (_, i) =>
+        `<div class="cell">${P.levels.svg(i + 1)}${cap ? `<span>${i + 1}</span>` : ''}</div>`).join('');
+    }
+    document.getElementById('site').innerHTML = Array.from({ length: 10 }, (_, i) =>
+      `<svg class="SkillIcon__StyledSvg-sc-fake" viewBox="0 0 24 24"><title>Уровень скилла ${i + 1}</title><circle cx="12" cy="12" r="10" fill="#ff4b00"/></svg>`).join('');
+    P.levels.start();
+  </script>
+</body>
+</html>

@@ -17,6 +17,7 @@ const ProgressPage = lazy(() => import("@/features/progress/ProgressPage").then(
 const LibraryPage = lazy(() => import("@/features/library/LibraryPage").then((m) => ({ default: m.LibraryPage })));
 const FavoritesPage = lazy(() => import("@/features/favorites/FavoritesPage").then((m) => ({ default: m.FavoritesPage })));
 const MatchPrepPage = lazy(() => import("@/features/prep/MatchPrepPage").then((m) => ({ default: m.MatchPrepPage })));
+const PulsePage = lazy(() => import("@/features/pulse/PulsePage").then((m) => ({ default: m.PulsePage })));
 const SettingsPage = lazy(() => import("@/features/settings/SettingsPage").then((m) => ({ default: m.SettingsPage })));
 
 export function App() {
@@ -39,6 +40,7 @@ export function App() {
               <Route path="progress" element={<ProgressPage />} />
               <Route path="library" element={<LibraryPage />} />
               <Route path="favorites" element={<FavoritesPage />} />
+              <Route path="pulse" element={<PulsePage />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>

@@ -1,4 +1,4 @@
-import { LayoutDashboard, Map, Bomb, Swords, Dumbbell, Trophy, LineChart, Target, Library, Heart, Settings } from "lucide-react";
+import { LayoutDashboard, Map, Bomb, Swords, Dumbbell, Trophy, LineChart, Target, Library, Heart, Settings, Puzzle } from "lucide-react";
 import type { UIKey } from "@/i18n";
 
 export const NAV_MAIN: { to: string; key: UIKey; icon: typeof Map; end?: boolean; mobile?: boolean }[] = [
@@ -13,6 +13,7 @@ export const NAV_MAIN: { to: string; key: UIKey; icon: typeof Map; end?: boolean
 ];
 
 export const NAV_SECONDARY: { to: string; key: UIKey; icon: typeof Map }[] = [
+  { to: "/pulse", key: "nav.pulse", icon: Puzzle },
   { to: "/favorites", key: "nav.favorites", icon: Heart },
   { to: "/library", key: "nav.sources", icon: Library },
   { to: "/settings", key: "nav.settings", icon: Settings },

@@ -28,6 +28,11 @@ jobs:
       - run: npm run build
         env:
           GITHUB_PAGES: "1"
+      - name: Pack Pulse extension
+        run: |
+          mkdir -p dist/downloads
+          cd extensions/pulse-faceit
+          zip -r -q ../../dist/downloads/pulse-faceit.zip manifest.json README.md src icons
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

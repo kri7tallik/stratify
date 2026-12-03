@@ -59,3 +59,9 @@ Modern "island" layout with **light and dark themes**.
 ## Next tasks (ideas)
 1. Re-test `partial` lineups in CS2 Practice and promote the ones that still work; add `result` shots where sources lack them.
 2. More flashes / molotovs / HE for Cache and Ancient from 2026 sources.
+
+## Pulse for FACEIT (browser extension)
+- Source: `extensions/pulse-faceit/` (Manifest V3, plain JS, Chrome/Edge/Brave/Opera/Firefox/Zen). Its own README describes structure and limits; demo stand: `node extensions/pulse-faceit/dev/server.js`.
+- Not part of the Vite/TS build. The Pages workflow zips `manifest.json README.md src icons` into `dist/downloads/pulse-faceit.zip` → https://kri7tallik.github.io/stratify/downloads/pulse-faceit.zip
+- Site page: `src/features/pulse/PulsePage.tsx` (route `/pulse`, "More" menu); version is read from the extension's `manifest.json`. Texts are `pulse.*` keys in `src/i18n/ui.ts`.
+- When changing the extension, bump `version` in its `manifest.json`.

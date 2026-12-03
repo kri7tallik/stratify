@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pulse for FACEIT</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l2.5-6 4 13 3-9 1.5 2H22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div>
+        <h1>Pulse</h1>
+        <p class="tagline">FACEIT, но лучше</p>
+      </div>
+      <span class="saved" id="saved">Сохранено</span>
+    </header>
+
+    <div class="banner" id="permBanner" hidden>
+      <div>Браузер ещё не дал доступ к faceit.com — без этого расширение не работает.</div>
+      <button class="btn" id="grantBtn">Разрешить доступ</button>
+    </div>
+
+    <section class="card">
+      <h2>Аккаунт</h2>
+      <label class="field">
+        <span>API-ключ FACEIT</span>
+        <div class="row">
+          <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+          <button class="ibtn" id="toggleKey" title="Показать ключ" type="button">👁</button>
+        </div>
+        <small>Бесплатно: <a href="https://developers.faceit.com/" target="_blank" rel="noopener">developers.faceit.com</a> → App Studio → API Keys → Server-side.</small>
+      </label>
+      <label class="field">
+        <span>Мой ник на FACEIT</span>
+        <input id="myNickname" type="text" autocomplete="off" spellcheck="false" placeholder="чтобы вето знало, за кого ты">
+      </label>
+      <div class="row">
+        <button class="btn ghost" id="testBtn" type="button">Проверить ключ</button>
+        <span class="test" id="testOut"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Дизайн</h2>
+      <label class="switch"><input type="checkbox" id="themeEnabled"><i></i><span>Новый дизайн FACEIT</span></label>
+      <div class="presets" id="presets"></div>
+      <label class="switch"><input type="checkbox" id="siteRecolor"><i></i><span>Перекрасить кнопки и вкладки FACEIT в акцент</span></label>
+      <label class="switch"><input type="checkbox" id="levelBadges"><i></i><span>Значки уровней Pulse на сайте</span></label>
+      <div class="field">
+        <span>Фон сайта</span>
+        <div class="seg" id="surface">
+          <button type="button" data-v="tinted">С оттенком</button>
+          <button type="button" data-v="oled">OLED-чёрный</button>
+          <button type="button" data-v="stock">Как было</button>
+        </div>
+      </div>
+      <div class="row field">
+        <label class="color"><input type="color" id="accent"><span>Свой акцент</span></label>
+        <button class="link" id="resetAccent" type="button">сбросить</button>
+      </div>
+      <label class="field">
+        <span>Фоновое свечение <b id="ambientOut"></b></span>
+        <input type="range" id="ambient" min="0" max="100" step="5">
+      </label>
+      <details>
+        <summary>Свой CSS для сайта</summary>
+        <textarea id="customCss" rows="6" spellcheck="false" placeholder="/* например */&#10;body { letter-spacing: .01em }"></textarea>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Обои</h2>
+      <label class="switch"><input type="checkbox" id="bgEnabled"><i></i><span>Свой фон на FACEIT</span></label>
+      <div class="wall" id="wallPreview"><span class="wall-empty">Фон не выбран</span></div>
+      <div class="row">
+        <button class="btn" id="bgFileBtn" type="button">Загрузить файл</button>
+        <input type="file" id="bgFile" accept="image/*,video/mp4,video/webm" hidden>
+        <button class="link" id="bgClear" type="button">убрать</button>
+      </div>
+      <label class="field">
+        <span>…или ссылка на картинку, GIF или видео (mp4 / webm)</span>
+        <div class="row">
+          <input type="text" id="bgUrl" placeholder="https://…/wallpaper.gif" spellcheck="false" autocomplete="off">
+          <button class="btn ghost" id="bgUrlBtn" type="button">Скачать</button>
+        </div>
+      </label>
+      <small id="bgNote">Картинки, GIF и короткие видео до 25 МБ. Файл хранится только в браузере.</small>
+      <div class="field">
+        <span>Положение</span>
+        <div class="seg" id="bgPos">
+          <button type="button" data-v="top">Сверху</button>
+          <button type="button" data-v="center">По центру</button>
+          <button type="button" data-v="bottom">Снизу</button>
+        </div>
+      </div>
+      <label class="field"><span>Затемнение <b id="bgDimOut"></b></span><input type="range" id="bgDim" min="0" max="90" step="5"></label>
+      <label class="field"><span>Размытие <b id="bgBlurOut"></b></span><input type="range" id="bgBlur" min="0" max="20" step="1"></label>
+      <label class="field"><span>Прозрачность интерфейса FACEIT <b id="bgUiAlphaOut"></b></span><input type="range" id="bgUiAlpha" min="0" max="80" step="5"></label>
+    </section>
+
+    <section class="card">
+      <h2>Модули</h2>
+      <label class="switch"><input type="checkbox" id="featMatchroom"><i></i><span>Статы в матч-руме</span></label>
+      <label class="switch"><input type="checkbox" id="featVeto"><i></i><span>Анализ карт для вето</span></label>
+      <label class="switch"><input type="checkbox" id="featProfile"><i></i><span>Расширенный профиль</span></label>
+      <label class="switch"><input type="checkbox" id="autoOpenRoom"><i></i><span>Открывать панель в матч-руме</span></label>
+      <label class="field">
+        <span>Форма считается по последним</span>
+        <select id="statsDepth">
+          <option value="10">10 матчам</option>
+          <option value="20">20 матчам</option>
+          <option value="30">30 матчам</option>
+          <option value="50">50 матчам</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Удобства</h2>
+      <label class="switch"><input type="checkbox" id="featQol"><i></i><span>Включить</span></label>
+      <label class="switch"><input type="checkbox" id="notifyMatch"><i></i><span>Уведомление «матч найден»</span></label>
+      <label class="switch"><input type="checkbox" id="matchSound"><i></i><span>Звук</span></label>
+      <label class="switch"><input type="checkbox" id="autoAccept"><i></i><span>Автопринятие матча</span></label>
+      <small class="warn">Автопринятие нажмёт «Accept» за тебя. Если отошёл от компа — получишь штраф за неявку, как и при ручном принятии.</small>
+    </section>
+
+    <footer class="foot">Alt+P на faceit.com — показать / скрыть панель</footer>
+  </main>
+  <script src="../shared/settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
