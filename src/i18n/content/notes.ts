@@ -1,6 +1,6 @@
 import type { Lang } from "..";
 import { OLD_BLAST, OLD_CI } from "@/data/grenades";
-import { NOTE_ANUBIS_2025, NOTE_CACHE_2025, NOTE_HE_2024, NOTE_NO_THROW } from "@/data/grenades.fresh";
+import { NOTE_ANUBIS_2025, NOTE_CACHE_2025, NOTE_HE_2024, NOTE_NO_THROW, NOTE_TRAIN_2024, NOTE_VIDEO_ONLY } from "@/data/grenades.fresh";
 
 /**
  * Translations of verification notes shared by many items, keyed by the English note.
@@ -30,5 +30,13 @@ export const SHARED_NOTES: Record<string, Partial<Record<Lang, string>>> = {
   [NOTE_NO_THROW]: {
     ru: "Источник не говорит, каким броском кидать — проверь в Практике.",
     uk: "Джерело не каже, яким кидком кидати — перевір у Практиці.",
+  },
+  [NOTE_TRAIN_2024]: {
+    ru: "Опубликовано в ноябре 2024, когда Train вышел в CS2; планировка та же, но после патчей геометрии перепроверь.",
+    uk: "Опубліковано в листопаді 2024, коли Train вийшов у CS2; планування те саме, але після патчів геометрії перевір.",
+  },
+  [NOTE_VIDEO_ONLY]: {
+    ru: "Текст пересказан с bo3.gg; источник показывает бросок в видео, а не на скринах — посмотри его перед игрой.",
+    uk: "Текст переказано з bo3.gg; джерело показує кидок у відео, а не на скрінах — подивись його перед грою.",
   },
 };

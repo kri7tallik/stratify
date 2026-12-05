@@ -17,11 +17,14 @@ const m = (sourceId: string, status: SourceMeta["status"] = "verified", note?: s
 const RF = "https://refrag.gg/cdn-cgi/imagedelivery/5wML_ikJr-qv52ESeLE6CQ/wordpress.refrag.gg/";
 const rf = (path: string, kind: LineupImage["kind"]): LineupImage => ({ src: `${RF}${path}/public`, kind, credit: "Refrag" });
 const cp = (file: string, kind: LineupImage["kind"]): LineupImage => ({ src: `https://cs2pulse.com/wp-content/uploads/2024/07/${file}`, kind, credit: "CS2 Pulse" });
+const eg = (name: string, kind: LineupImage["kind"]): LineupImage => ({ src: `https://media.esports.gg/uploads/2024/11/${name}-1024x576.jpg`, kind, credit: "esports.gg" });
 const bo = (path: string): LineupImage => ({ src: `https://files.bo3.gg/uploads/image/${path}`, kind: "aim", credit: "bo3.gg" });
 
 export const NOTE_HE_2024 = "Lineup first published in July 2024 (page updated July 2025). The aim screenshot also shows where to stand — re-test in Practice.";
 export const NOTE_ANUBIS_2025 = "Published Feb 2025, before Anubis returned to the pool in Jan 2026 with clipping changes — re-test in Practice.";
 export const NOTE_CACHE_2025 = "Published July 2025 for the pre-release CS2 Cache. Cache was reworked and patched several times in 2026 — re-test in Practice.";
+export const NOTE_TRAIN_2024 = "Published Nov 2024 when Train came to CS2; the map layout is the same, but re-test after geometry patches.";
+export const NOTE_VIDEO_ONLY = "Text paraphrased from bo3.gg; the source shows the throw in a video, not screenshots — watch it before using.";
 export const NOTE_NO_THROW = "The source doesn't say which throw to use — check it in Practice.";
 
 export const FRESH_GRENADES: Grenade[] = [
@@ -527,5 +530,64 @@ export const FRESH_GRENADES: Grenade[] = [
     throwType: "walk-throw", purpose: "CT default that makes T pops onto A harder.", difficulty: "hard", tags: ["default", "anti-rush"],
     images: [rf("2025/01/De_Train-T-Con-Lineup-Spot.jpg", "position"), rf("2025/01/De_Train-T-Con-Lineup-Pos1-edited.jpg", "aim"), rf("2025/01/De_Train-T-Con-Lineup-Pos2-edited.jpg", "aim")],
     meta: m("refrag-train"),
+  },
+  // ───────────── TRAIN · esports.gg (Leonardo Biazzi, Nov 2024 — CS2 Train) ─────────────
+  {
+    id: "trn-eg-z", title: "Z (Connector) smoke from T Spawn", map: "train", side: "T", type: "smoke", fromId: "tspawn", toId: "a",
+    position: "Corner of the green train in T Spawn", aim: "The building ahead, as in the screenshot",
+    instructions: ["Stand in the corner of the green train in T Spawn.", "Put the crosshair on the building ahead as the screenshot shows.", "Jump-throw."],
+    throwType: "jump-throw", purpose: "Cuts the CT on Z (Connector) off from A during the execute; also good bait to pull a B player over.", difficulty: "easy", tags: ["a execute"],
+    images: [eg("How-to-smoke-Connector-on-Train-1", "position"), eg("How-to-smoke-connector-on-Train-lineup", "aim"), eg("CT-vision-blocked-by-A-Connector-smoke-on-Train", "result")],
+    meta: m("esportsgg-train", "partial", NOTE_TRAIN_2024),
+  },
+  {
+    id: "trn-eg-longdog", title: "Longdog smoke from the T Spawn dumpster", map: "train", side: "T", type: "smoke", fromId: "tspawn", toId: "a",
+    position: "On top of the green dumpster in T Spawn, all the way left", aim: "Slightly above the building ahead",
+    instructions: ["Climb the green dumpster in T Spawn and move all the way to the left.", "Put the crosshair slightly above the building ahead.", "Left-click throw."],
+    throwType: "left-click", purpose: "Blocks Longdog (old Popdog) for an A hit — the CT there must step into the open or wait it out.", difficulty: "easy", tags: ["a execute"],
+    images: [eg("Climb-the-dumpster-in-T-Spawn-to-smoke-Longdog-on-Train", "position"), eg("Smoke-lineup-for-Longdog-smoke-on-Train", "aim"), eg("Longdog-gets-completely-blocked", "result")],
+    meta: m("esportsgg-train", "partial", NOTE_TRAIN_2024),
+  },
+  {
+    id: "trn-eg-ivy", title: "Ivy smoke (scratched bollard)", map: "train", side: "T", type: "smoke", fromId: "tspawn", toId: "ivy",
+    position: "In front of the scratched bollard in T Spawn", aim: "The building ahead, as in the screenshot",
+    instructions: ["Stand in front of the scratched bollard in T Spawn.", "Aim at the building ahead as the screenshot shows.", "Jump-throw."],
+    throwType: "jump-throw", purpose: "Blinds the Ivy CT so your team can leave T Main for A.", difficulty: "easy", tags: ["a execute"],
+    images: [eg("Get-in-front-of-this-scratched-bollard", "position"), eg("Smoke-lineup-for-Ivy", "aim"), eg("CT-vision-blocked-on-Ivy", "result")],
+    meta: m("esportsgg-train", "partial", NOTE_TRAIN_2024),
+  },
+  {
+    id: "trn-eg-bleft", title: "B left-side bomb smoke (broken window)", map: "train", side: "T", type: "smoke", fromId: "tspawn", toId: "b",
+    position: "Right side of the broken window towards B", aim: "As shown in the screenshot",
+    instructions: ["Stand at the right side of the broken window that leads to B.", "Put the crosshair where the screenshot shows.", "Left-click throw."],
+    throwType: "left-click", purpose: "With a smoke in front of the B tunnels it gives enough cover to plant fast and set up the post-plant.", difficulty: "easy", tags: ["b execute", "post-plant"],
+    images: [eg("Broken-Glass-Train", "position"), eg("Smoke-lineup-for-left-side-bomb", "aim"), eg("Left-side-bomb-Train", "result")],
+    meta: m("esportsgg-train", "partial", NOTE_TRAIN_2024),
+  },
+
+  // ───────────── OVERPASS · bo3.gg molotovs (Sep 2025, video) ─────────────
+  {
+    id: "ovp-bo-toxic-water", title: "Toxic (Barrels) molotov from Water", map: "overpass", side: "T", type: "molotov", fromId: "monster", toId: "b",
+    position: "On the slope by the wall facing T Spawn, in Water", aim: "Centre tooth of the green Monster gate",
+    instructions: ["Stand on the slope close to the wall that faces T Spawn.", "Aim at the centre tooth of the green Monster gate.", "Run forward and throw."],
+    throwType: "run-throw", purpose: "Burns Toxic/Barrels — the CTs' strongest B anchor spot — for a B execute.", difficulty: "medium", tags: ["b execute"],
+    videoUrl: "https://www.youtube.com/watch?v=43xW2jwWLrs",
+    meta: m("bo3-overpass-molly", "partial", NOTE_VIDEO_ONLY),
+  },
+  {
+    id: "ovp-bo-toxic-short", title: "Toxic (Barrels) molotov from Short", map: "overpass", side: "T", type: "molotov", fromId: "connector", toId: "b",
+    position: "Balcony corner by the plywood wall at Short", aim: "Top of the bridge support",
+    instructions: ["Stand in the balcony corner next to the plywood wall.", "Aim at the top of the bridge support.", "Take a few steps forward and throw."],
+    throwType: "run-throw", purpose: "Same Toxic/Barrels burn as from Water, thrown from Short.", difficulty: "medium", tags: ["b execute"],
+    videoUrl: "https://www.youtube.com/watch?v=43xW2jwWLrs",
+    meta: m("bo3-overpass-molly", "partial", NOTE_VIDEO_ONLY),
+  },
+  {
+    id: "ovp-bo-cimento", title: "Cimento molotov from T Spawn", map: "overpass", side: "T", type: "molotov", fromId: "tspawn", toId: "connector",
+    position: "Against the wall in T Spawn by the “B” graffiti and the checkmark sign", aim: "End of the checkmark, then drag straight down to the floor",
+    instructions: ["Stand against the T Spawn wall by the “B” graffiti and the checkmark sign.", "Put the crosshair on the end of the checkmark and drag it straight down to the floor.", "Run forward and throw."],
+    throwType: "run-throw", purpose: "Blocks CTs rushing from spawn into B positions early — fire lands on Cimento.", difficulty: "medium", tags: ["anti-rush"],
+    videoUrl: "https://www.youtube.com/watch?v=-T9qQUHQFCo",
+    meta: m("bo3-overpass-molly", "partial", NOTE_VIDEO_ONLY),
   },
 ];
