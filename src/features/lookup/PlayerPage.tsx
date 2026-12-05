@@ -148,7 +148,7 @@ function years(iso?: string) {
 
 function Fact({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
   return (
-    <div className="min-w-[110px]">
+    <div className="min-w-[96px]">
       <div className="tag-label !text-[10px]">{label}</div>
       <div className="mt-1 font-hero text-[22px] font-semibold leading-none tabular-nums">{value}</div>
       {sub && <div className="mt-1 text-[11px] text-ink-faint">{sub}</div>}
@@ -172,32 +172,34 @@ function ProfileHeader({ p, refreshing, onRefresh }: { p: Player; refreshing: bo
   return (
     <Card inner="relative overflow-hidden p-5 sm:p-6">
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-accent/10 via-transparent to-accent-2/10" />
-      <div className="relative flex flex-wrap items-start gap-5">
-        <div className="relative">
-          {avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" className="h-24 w-24 rounded-3xl object-cover ring-1 ring-line" /> : <div className="h-24 w-24 rounded-3xl bg-sunken" />}
+      <div className="relative flex flex-col gap-5 lg:flex-row lg:items-start">
+        <div className="flex min-w-0 flex-1 items-start gap-4 sm:gap-5">
+        <div className="relative shrink-0">
+          {avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" className="h-16 w-16 rounded-2xl object-cover ring-1 ring-line sm:h-24 sm:w-24 sm:rounded-3xl" /> : <div className="h-16 w-16 rounded-2xl bg-sunken sm:h-24 sm:w-24" />}
           {s?.online && <span className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full bg-ok ring-4 ring-bg-raised" title={t("lk.online")} />}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="truncate font-hero text-[28px] font-semibold leading-tight sm:text-[34px]">{name}</h1>
+            <h1 className="min-w-0 break-words font-hero text-[26px] font-semibold leading-tight sm:text-[34px]">{name}</h1>
             {s?.country && <span className="rounded-full bg-ink/[0.06] px-2 py-0.5 font-mono text-[11px]">{s.country}</span>}
             {s?.visibility === "private" && <Chip tone="warn">{t("lk.private")}</Chip>}
             {s?.visibility === "friends" && <Chip tone="warn">{t("lk.friendsOnly")}</Chip>}
             {s?.limited && <Chip tone="warn">{t("lk.limited")}</Chip>}
           </div>
           {s?.realName && <div className="mt-0.5 text-[13px] text-ink-muted">{s.realName}</div>}
-          <div className="mt-4 flex flex-wrap gap-x-8 gap-y-4">
+          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-4 sm:gap-x-8">
             <Fact label={t("lk.age")} value={age !== undefined ? t("lk.years", { n: age }) : "—"} sub={s?.createdAt ? `${t("lk.created")} ${fmtDate(s.createdAt, lang)}` : undefined} />
             <Fact label={t("lk.level")} value={s?.level ?? "—"} />
             <Fact label={t("lk.hours")} value={s?.cs2Hours !== undefined ? s.cs2Hours.toLocaleString(lang) : <span className="text-ink-faint">{t("lk.hidden")}</span>} sub={s?.cs2Hours2w ? `${s.cs2Hours2w} ${t("lk.hours2w")}` : undefined} />
             {s?.friends !== undefined && <Fact label={t("lk.friends")} value={s.friends} />}
           </div>
         </div>
-        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-col sm:items-end">
+        </div>
+        <div className="flex flex-wrap items-center gap-2 lg:flex-col lg:items-end">
           <Button size="sm" onClick={onRefresh} disabled={refreshing}>
             <RefreshCw size={14} className={cn(refreshing && "animate-spin")} /> {t("lk.refresh")}
           </Button>
-          <div className="flex flex-wrap gap-1.5 sm:justify-end">
+          <div className="flex flex-wrap gap-1.5 lg:justify-end">
             {links.map(([label, url]) => (
               <button key={label} onClick={() => openExternal(url)} className="flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium text-ink-muted ring-1 ring-inset ring-line transition hover:bg-ink/[0.05] hover:text-ink">
                 {label} <ExternalLink size={11} />
