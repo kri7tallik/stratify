@@ -5,13 +5,13 @@
 //       login token and redirect back to the site: <SITE_URL>?steam_login=<token_hash>
 // The site then calls supabase.auth.verifyOtp({ type: "magiclink", token_hash }).
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { SITE_URL } from "../_shared/http.ts";
+import { adminKey, SITE_URL } from "../_shared/http.ts";
 import { fetchSteam, type Keys } from "../_shared/lookup.ts";
 
 const OPENID = "https://steamcommunity.com/openid/login";
 const SELF = `${Deno.env.get("SUPABASE_URL")}/functions/v1/steam-auth`;
 const keys: Keys = { steam: Deno.env.get("STEAM_API_KEY") || undefined };
-const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+const admin = createClient(Deno.env.get("SUPABASE_URL")!, adminKey(), { auth: { persistSession: false } });
 
 const back = (params: Record<string, string>) => {
   const u = new URL(SITE_URL);

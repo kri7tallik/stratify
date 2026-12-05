@@ -2,14 +2,14 @@
 // Optional: &fresh=1 to bypass the 10-minute cache. Public (no JWT required).
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { LookupError, lookupPlayer, resolveSteam64, type Keys } from "../_shared/lookup.ts";
-import { cors, json } from "../_shared/http.ts";
+import { adminKey, cors, json } from "../_shared/http.ts";
 
 const keys: Keys = {
   steam: Deno.env.get("STEAM_API_KEY") || undefined,
   faceit: Deno.env.get("FACEIT_API_KEY") || undefined,
   leetify: Deno.env.get("LEETIFY_API_KEY") || undefined,
 };
-const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+const admin = createClient(Deno.env.get("SUPABASE_URL")!, adminKey(), { auth: { persistSession: false } });
 const TTL_MS = 10 * 60 * 1000;
 
 // Best-effort per-instance rate limit: 40 lookups / minute / IP.
