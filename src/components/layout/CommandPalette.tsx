@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Bomb, Dumbbell, Map as MapIcon, Search, Swords, Trophy, ListChecks, CornerDownLeft } from "lucide-react";
+import { Bomb, Map as MapIcon, Search, CornerDownLeft } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useContent } from "@/services/content";
@@ -19,7 +19,7 @@ interface Hit {
 }
 
 export function CommandPalette({ open, onClose }: { open: boolean; onClose(): void }) {
-  const { maps, grenades, tactics, exercises, programs, playbook } = useContent();
+  const { maps, grenades } = useContent();
   const L = useLabels();
   const t = useT();
   const [q, setQ] = useState("");
@@ -33,14 +33,8 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose(): vo
     grenades.forEach((g) =>
       out.push({ key: `g:${g.id}`, group: t("cmd.nades"), icon: Bomb, title: g.title, sub: `${MAP_BY_ID[g.map]?.name} · ${L.nade[g.type]} · ${g.side}`, to: `/grenades?id=${g.id}`, hay: `${g.title} ${g.map} ${g.type} ${g.purpose} ${g.tags.join(" ")}` }),
     );
-    tactics.forEach((x) =>
-      out.push({ key: `t:${x.id}`, group: t("cmd.tactics"), icon: Swords, title: x.title, sub: `${MAP_BY_ID[x.map]?.name} · ${L.tactic[x.category]} · ${x.side}`, to: `/tactics/${x.id}`, hay: `${x.title} ${x.map} ${x.category} ${x.summary}` }),
-    );
-    programs.forEach((p) => out.push({ key: `p:${p.id}`, group: t("cmd.programs"), icon: ListChecks, title: `${p.name} · ${p.minutes} ${t("c.min")}`, sub: p.focus, to: `/training?program=${p.id}`, hay: `${p.name} ${p.focus} ${p.minutes}` }));
-    exercises.forEach((e) => out.push({ key: `e:${e.id}`, group: t("cmd.exercises"), icon: Dumbbell, title: e.name, sub: L.exercise[e.category], to: `/training?exercise=${e.id}`, hay: `${e.name} ${e.category} ${e.goal}` }));
-    playbook.forEach((p) => out.push({ key: `pb:${p.id}`, group: t("cmd.playbook"), icon: Trophy, title: p.title, sub: [p.player, p.team].filter(Boolean).join(" · "), to: `/playbook?id=${p.id}`, hay: `${p.title} ${p.player ?? ""} ${p.team ?? ""} ${p.summary}` }));
     return out;
-  }, [maps, grenades, tactics, exercises, programs, playbook, L, t]);
+  }, [maps, grenades, L, t]);
 
   const results = useMemo(() => {
     const terms = q.toLowerCase().trim().split(/\s+/).filter(Boolean);

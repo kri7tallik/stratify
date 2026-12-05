@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Command, Menu, Pause, Play, Search, X } from "lucide-react";
+import { Command, Menu, Search, UserRound, X } from "lucide-react";
 import { NAV_MAIN, NAV_SECONDARY } from "./nav";
 import { cn } from "@/lib/cn";
 import { useAppStore, type ThemePref } from "@/store/useAppStore";
 import { useContent } from "@/services/content";
-import { fmtClock } from "@/lib/format";
+import { useAuth } from "@/features/auth/AuthProvider";
 import { switchTheme } from "@/lib/theme";
-import { useT } from "@/i18n";
+import { useT, type UIKey } from "@/i18n";
 import { LangSwitch } from "./LangSwitch";
 import { Logo, Wordmark } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
@@ -46,7 +46,6 @@ export function Header({ onSearch }: { onSearch(): void }) {
 
           <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
             {remote.error && <span className="hidden h-2 w-2 rounded-full bg-bad sm:block" title={`${t("c.supabaseDown")}: ${remote.error}`} />}
-            <SessionPill />
             <button
               type="button"
               onClick={onSearch}
@@ -61,6 +60,7 @@ export function Header({ onSearch }: { onSearch(): void }) {
               </kbd>
             </button>
             <ThemeToggle />
+            <AccountButton />
             <MoreMenu />
           </div>
         </div>
@@ -69,24 +69,22 @@ export function Header({ onSearch }: { onSearch(): void }) {
   );
 }
 
-/** Running training session, compact. */
-function SessionPill() {
-  const active = useAppStore((s) => s.active);
-  const setRunning = useAppStore((s) => s.setRunning);
-  const { programs } = useContent();
-  const nav = useNavigate();
-  const program = active ? programs.find((p) => p.id === active.programId) : null;
-  if (!active || !program) return null;
+/** "Sign in" pill for guests, avatar for signed-in users. */
+function AccountButton() {
+  const t = useT();
+  const { enabled, user, profile } = useAuth();
+  if (!enabled) return null;
+  if (!user)
+    return (
+      <NavLink to="/login" className="hidden h-9 items-center gap-1.5 rounded-full bg-ink px-3.5 text-[13px] font-medium text-bg transition hover:opacity-90 sm:flex">
+        {t("nav.signin")}
+      </NavLink>
+    );
+  const name = profile?.display_name || profile?.username || "?";
   return (
-    <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex h-9 items-center gap-1 rounded-full bg-accent pl-3 pr-1 text-on-accent">
-      <button onClick={() => nav("/training/session")} className="flex items-center gap-2 font-mono text-[13px] tabular-nums" title={program.name}>
-        <span className={cn("h-1.5 w-1.5 rounded-full bg-on-accent", active.running && "animate-flicker")} />
-        {fmtClock(active.elapsed)}
-      </button>
-      <button onClick={() => setRunning(!active.running)} className="grid h-7 w-7 place-items-center rounded-full transition hover:bg-black/10" aria-label={active.running ? "Pause" : "Play"}>
-        {active.running ? <Pause size={13} /> : <Play size={13} />}
-      </button>
-    </motion.div>
+    <NavLink to="/me" title={t("nav.account")} className="grid h-9 w-9 place-items-center overflow-hidden rounded-full ring-1 ring-inset ring-line transition hover:ring-accent">
+      {profile?.avatar_url ? <img src={profile.avatar_url} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center bg-accent font-hero text-[14px] font-semibold text-on-accent">{name[0]?.toUpperCase()}</span>}
+    </NavLink>
   );
 }
 
@@ -184,10 +182,12 @@ function MenuLink({ to, end, icon: Icon, label }: { to: string; end?: boolean; i
 /** Floating bottom dock for phones / narrow windows. */
 export function MobileDock() {
   const t = useT();
+  const { enabled, user } = useAuth();
+  const items = [...NAV_MAIN.filter((n) => n.mobile), ...(enabled ? [{ to: user ? "/me" : "/login", key: (user ? "nav.account" : "nav.signin") as UIKey, icon: UserRound, end: false }] : [])];
   return (
     <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
       <div className="glass pointer-events-auto mx-auto flex max-w-md items-center justify-between rounded-full p-1.5 shadow-float ring-1 ring-inset ring-line">
-        {NAV_MAIN.filter((n) => n.mobile).map(({ to, key, icon: Icon, end }) => (
+        {items.map(({ to, key, icon: Icon, end }) => (
           <NavLink key={to} to={to} end={end} className="relative flex-1" aria-label={t(key)}>
             {({ isActive }) => (
               <span className={cn("relative flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-colors", isActive ? "text-on-accent" : "text-ink-faint")}>

@@ -7,20 +7,19 @@ import { useContent } from "@/services/content";
 import { useAppStore } from "@/store/useAppStore";
 import { GrenadeCard } from "@/features/grenades/GrenadeCard";
 import { GrenadeDetail, NADE_DRAWER_WIDTH } from "@/features/grenades/GrenadeDetail";
-import { TacticCard } from "@/features/tactics/TacticCard";
 import { CalloutQuizPanel, useCalloutQuiz } from "./CalloutQuiz";
 import type { Callout, MapId, Side } from "@/types/content";
 import { cn } from "@/lib/cn";
 import { useT } from "@/i18n";
 
-type Tab = "grenades" | "tactics" | "positions" | "quiz";
+type Tab = "grenades" | "positions" | "quiz";
 
 export function MapDetailPage() {
   const { id } = useParams();
   const nav = useNavigate();
   const t = useT();
   const [qp] = useSearchParams();
-  const { mapById, grenades, tactics } = useContent();
+  const { mapById, grenades } = useContent();
   const setLast = useAppStore((s) => s.setLastMap);
   const map = mapById(id as MapId);
   const [side, setSide] = useState<Side>("T");
@@ -35,7 +34,6 @@ export function MapDetailPage() {
   }, [map, setLast]);
 
   const mapNades = useMemo(() => grenades.filter((g) => g.map === map?.id && g.side === side), [grenades, map, side]);
-  const mapTactics = useMemo(() => tactics.filter((x) => x.map === map?.id && x.side === side), [tactics, map, side]);
 
   if (!map) return <Page><ErrorNotice title={t("maps.notFound")} message={`${id}`} onRetry={() => nav("/maps")} /></Page>;
 
@@ -91,7 +89,6 @@ export function MapDetailPage() {
             onChange={(v) => { setTab(v); setCallout(null); setRoute(null); }}
             options={[
               { value: "grenades", label: <>{t("maps.tabNades")} <span className="font-mono opacity-70">{mapNades.length}</span></> },
-              { value: "tactics", label: <>{t("maps.tabTactics")} <span className="font-mono opacity-70">{mapTactics.length}</span></> },
               { value: "positions", label: t("maps.tabPositions") },
               { value: "quiz", label: t("maps.tabQuiz") },
             ]}
@@ -114,13 +111,6 @@ export function MapDetailPage() {
               )}
             </>
           )}
-
-          {tab === "tactics" &&
-            (mapTactics.length ? (
-              <div className="grid gap-3">{mapTactics.map((x) => <TacticCard key={x.id} t={x} onOpen={() => nav(`/tactics/${x.id}`)} />)}</div>
-            ) : (
-              <EmptyState title={t("maps.noTacticsSide", { side })} action={<Button size="sm" onClick={() => nav("/library?add=tactic")}>{t("c.add")}</Button>} />
-            ))}
 
           {tab === "positions" && (
             <div className="space-y-2">

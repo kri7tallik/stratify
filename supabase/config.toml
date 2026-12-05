@@ -1,0 +1,8 @@
+# Supabase CLI config (used by CI to deploy Edge Functions).
+project_id = "stratify"
+
+[functions.player-lookup]
+verify_jwt = false
+
+[functions.steam-auth]
+verify_jwt = false
