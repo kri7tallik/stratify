@@ -71,12 +71,12 @@ jobs:
           [ -n "$FACEIT_API_KEY" ] && args+=("FACEIT_API_KEY=$FACEIT_API_KEY")
           [ -n "$STEAM_API_KEY" ] && args+=("STEAM_API_KEY=$STEAM_API_KEY")
           [ -n "$LEETIFY_API_KEY" ] && args+=("LEETIFY_API_KEY=$LEETIFY_API_KEY")
-          supabase secrets set --project-ref "$REF" "${args[@]}" > /dev/null
+          supabase secrets set --project-ref "$REF" --yes "${args[@]}" > /dev/null
           echo "Secrets set: ${#args[@]}"
 
       - name: Deploy Edge Functions
         if: steps.cfg.outputs.skip != '1'
-        run: supabase functions deploy --project-ref "${{ steps.cfg.outputs.ref }}" --use-api
+        run: supabase functions deploy --project-ref "${{ steps.cfg.outputs.ref }}" --use-api --yes
 
       - name: Auth settings
         if: steps.cfg.outputs.skip != '1'
