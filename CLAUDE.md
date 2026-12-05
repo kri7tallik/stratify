@@ -7,6 +7,20 @@ Owner: kri7tallik. Talk to the owner in Russian.
 - Live site: https://kri7tallik.github.io/stratify/ — auto-deployed by `.github/workflows/deploy-pages.yml` on every push to `main`
 - Windows installer: `.github/workflows/build-windows.yml` builds Tauri and publishes to the rolling GitHub release `latest`
 
+## Public release (Dec 2026)
+Navigation: Home (landing + lookup search) · Lookup · Grenades · Maps · Pulse; More menu: Favorites, Sources, Settings; account button / dock item.
+Tactics, Pro Playbook, Training, Match prep, Progress and the old Dashboard are **removed from routes/nav** (code still in `src/features/*`, data still in `src/data/*`) — bring back only if the owner asks.
+
+### Backend (Supabase project `seysdnncuwdbrfninhod`, org AF)
+- Public config in `.env.production` (URL + publishable key — public by design).
+- `supabase/migrations/*.sql` — idempotent; CI runs every file on each deploy. `0002_accounts.sql`: `profiles` (public read, own update; `steam_verified` only settable by the server), `user_progress` (learned lineups + favorites), `lookup_history`, `lookup_cache` (service role only), RPC `username_available`, trigger `handle_new_user`. Steam identity is trusted only from `app_metadata.steam_id`; the email domain `@steam.stratify.invalid` is reserved for Steam accounts.
+- Edge Functions (`verify_jwt = false`, see `supabase/config.toml`):
+  - `player-lookup` — `POST {q, fresh?}`; resolves Steam URL / vanity / SteamID64 / [U:1:x] / STEAM_x / FACEIT nick → Steam64, fetches Steam (Web API or public XML fallback), FACEIT Data API, Leetify public API; computes the **trust estimate** (`trustEstimate` in `_shared/lookup.ts`, factor keys map to `tf.*` i18n keys). 10-min cache, 40 req/min/IP.
+  - `steam-auth` — Steam OpenID 2.0 → creates/finds user, redirects to `SITE_URL?steam_login=<token_hash>`; the site calls `verifyOtp({type: "magiclink"})` (`src/features/auth/AuthProvider.tsx`).
+- `.github/workflows/deploy-supabase.yml` deploys on changes under `supabase/**`: migrations via Management API, function secrets, functions, auth config (site URL, redirect allow-list, email autoconfirm). GitHub secrets: `SUPABASE_ACCESS_TOKEN` (scoped to this project), `FACEIT_API_KEY`, optional `STEAM_API_KEY`, `LEETIFY_API_KEY`. A new secret only reaches the functions after the workflow re-runs.
+- Email confirmation is OFF (autoconfirm) because the default Supabase SMTP is heavily rate-limited; add custom SMTP before turning it on. Password reset uses the same mailer.
+- Frontend: `src/lib/supabase.ts` (PKCE, `detectSessionInUrl`), `features/auth` (AuthProvider + Login/Register/Reset), `features/account/MePage.tsx`, `features/lookup` (LookupSearch, LookupPage, PlayerPage, api.ts, ranks.ts), `features/home/HomePage.tsx`.
+
 ## Stack
 Vite 5 + React 18 + TypeScript (strict, noUnusedLocals) + Tailwind 3 + framer-motion + zustand (persist key `stratify.state`, version 1) + HashRouter with lazy routes + lucide-react. Optional Supabase (remote catalog + cloud progress). Desktop shell: Tauri 2.
 
