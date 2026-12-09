@@ -2,7 +2,7 @@
 // Optional: &fresh=1 to bypass the 10-minute cache. Public (no JWT required).
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { LookupError, lookupPlayer, resolveSteam64, type Keys } from "../_shared/lookup.ts";
-import { adminKey, cors, json } from "../_shared/http.ts";
+import { adminKey, corsFor, json } from "../_shared/http.ts";
 
 const keys: Keys = {
   steam: Deno.env.get("STEAM_API_KEY") || undefined,
@@ -24,15 +24,15 @@ function limited(ip: string) {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsFor(req) });
   const url = new URL(req.url);
   const body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
   const q = url.searchParams.get("q") ?? body?.q ?? null;
   const bodyFresh = body?.fresh === true;
-  if (!q) return json({ error: "bad_query", message: "q is required" }, 400);
+  if (!q) return json(req, { error: "bad_query", message: "q is required" }, 400);
 
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "?";
-  if (limited(ip)) return json({ error: "rate_limited", message: "too many lookups, wait a minute" }, 429);
+  if (limited(ip)) return json(req, { error: "rate_limited", message: "too many lookups, wait a minute" }, 429);
 
   try {
     const steam64 = await resolveSteam64(String(q), keys);
@@ -40,15 +40,15 @@ Deno.serve(async (req) => {
 
     if (!fresh) {
       const { data } = await admin.from("lookup_cache").select("payload, fetched_at").eq("steam64", steam64).maybeSingle();
-      if (data && Date.now() - Date.parse(data.fetched_at) < TTL_MS) return json({ ...data.payload, cached: true });
+      if (data && Date.now() - Date.parse(data.fetched_at) < TTL_MS) return json(req, { ...data.payload, cached: true });
     }
 
     const result = await lookupPlayer(steam64, keys);
     await admin.from("lookup_cache").upsert({ steam64, payload: result, fetched_at: result.fetchedAt });
-    return json({ ...result, cached: false });
+    return json(req, { ...result, cached: false });
   } catch (e) {
-    if (e instanceof LookupError) return json({ error: e.code, message: e.message }, e.code === "bad_query" ? 400 : 404);
+    if (e instanceof LookupError) return json(req, { error: e.code, message: e.message }, e.code === "bad_query" ? 400 : 404);
     console.error(e);
-    return json({ error: "upstream", message: e instanceof Error ? e.message : String(e) }, 502);
+    return json(req, { error: "upstream", message: e instanceof Error ? e.message : String(e) }, 502);
   }
 });

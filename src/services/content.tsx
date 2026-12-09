@@ -11,14 +11,14 @@ import { useAppStore } from "@/store/useAppStore";
 import { getSupabase } from "@/lib/supabase";
 import { useLang } from "@/i18n";
 import { localizer } from "@/i18n/content";
+import { fetchCatalog, rowToGrenade, rowToSource, type GrenadeRow, type SourceRow } from "./catalog";
 
 /**
  * Content repository.
  *
- * Merges three layers (later layers override earlier ones by id):
- *   1. Built-in seed (src/data/*)       — shipped with the app
- *   2. Remote catalog (Supabase)        — optional, `content_items` table
- *   3. User content (local store)       — added via Library
+ * Lineups and sources come from the database (`grenades`, `sources` — edited in the admin panel).
+ * The built-in data (src/data/*) is used only until the database answers, or when it can't be reached.
+ * Local user content (Library) is layered on top.
  */
 export interface ContentState {
   maps: CsMap[];
@@ -35,12 +35,6 @@ export interface ContentState {
   mapById(id: MapId): CsMap | undefined;
 }
 
-type RemoteKind = "grenade" | "tactic" | "exercise" | "program" | "playbook" | "source";
-interface RemoteRow {
-  id: string;
-  kind: RemoteKind;
-  data: Record<string, unknown>;
-}
 
 const Ctx = createContext<ContentState | null>(null);
 
@@ -53,24 +47,20 @@ function mergeById<T extends { id: string }>(...layers: T[][]): T[] {
 export function ContentProvider({ children }: { children: ReactNode }) {
   const user = useAppStore((s) => s.user);
   const lang = useLang();
-  const [remoteRows, setRemoteRows] = useState<RemoteRow[]>([]);
+  const [catalog, setCatalog] = useState<{ grenades: GrenadeRow[]; sources: SourceRow[] } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastSync, setLastSync] = useState<string | null>(null);
   const enabled = !!getSupabase();
 
   const refresh = useCallback(async () => {
-    const sb = getSupabase();
-    if (!sb) {
-      setRemoteRows([]);
-      return;
-    }
+    if (!getSupabase()) return;
     setLoading(true);
     setError(null);
     try {
-      const { data, error: err } = await sb.from("content_items").select("id, kind, data").limit(5000);
-      if (err) throw err;
-      setRemoteRows((data ?? []) as RemoteRow[]);
+      const data = await fetchCatalog();
+      // An empty catalog means the seed hasn't run yet — keep the built-in data.
+      setCatalog(data && data.grenades.length > 0 ? data : null);
       setLastSync(new Date().toISOString());
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -84,28 +74,28 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   const value = useMemo<ContentState>(() => {
-    const pick = <T,>(kind: RemoteKind) => remoteRows.filter((r) => r.kind === kind).map((r) => ({ ...(r.data as object), id: r.id }) as T);
-
     const L = localizer(lang);
     const timingsFor = (m: CsMap) => [...m.timings, ...(user.timings[m.id] ?? [])];
     const maps = MAPS.map((m) => L.map({ ...m, timings: timingsFor(m) }));
-    const sources = mergeById(SOURCES.map((x) => ({ ...x, description: SOURCE_DESC[x.id]?.[lang] ?? x.description })), pick<Source>("source"), user.sources);
+    const builtinSources = SOURCES.map((x) => ({ ...x, description: SOURCE_DESC[x.id]?.[lang] ?? x.description }));
+    const sources = mergeById<Source>(builtinSources, (catalog?.sources ?? []).map((r) => rowToSource(r, lang)), user.sources);
+    const baseGrenades = catalog ? catalog.grenades.map((r) => rowToGrenade(r, lang)) : GRENADES.map(L.grenade);
 
     return {
       maps,
-      grenades: mergeById(GRENADES, pick<Grenade>("grenade"), user.grenades).map(L.grenade),
-      tactics: mergeById(TACTICS, pick<Tactic>("tactic"), user.tactics).map(L.tactic),
-      exercises: mergeById(EXERCISES, pick<Exercise>("exercise")).map(L.exercise),
-      programs: mergeById(PROGRAMS, pick<TrainingProgram>("program")).map(L.program),
-      playbook: mergeById(PLAYBOOK, pick<PlaybookEntry>("playbook"), user.playbook).map(L.playbook),
+      grenades: mergeById<Grenade>(baseGrenades, user.grenades.map(L.grenade)),
+      tactics: mergeById(TACTICS, user.tactics).map(L.tactic),
+      exercises: EXERCISES.map(L.exercise),
+      programs: PROGRAMS.map(L.program),
+      playbook: mergeById(PLAYBOOK, user.playbook).map(L.playbook),
       sources,
       workshopMaps: WORKSHOP_MAPS.map(L.workshop),
-      remote: { enabled, loading, error, count: remoteRows.length, lastSync },
+      remote: { enabled, loading, error, count: catalog?.grenades.length ?? 0, lastSync },
       refresh,
       sourceById: (id) => sources.find((s) => s.id === id),
       mapById: (id) => maps.find((m) => m.id === id),
     };
-  }, [remoteRows, user, enabled, loading, error, lastSync, refresh, lang]);
+  }, [catalog, user, enabled, loading, error, lastSync, refresh, lang]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

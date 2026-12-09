@@ -19,6 +19,8 @@ interface AuthState {
   session: Session | null;
   user: User | null;
   profile: Profile | null;
+  /** true when the signed-in user is in public.admins (writes additionally need 2FA) */
+  isAdmin: boolean;
   /** "steam" when the account was created by Steam sign-in */
   provider: "steam" | "email" | null;
   notice: { kind: "steam_error" | "recovery" | "welcome"; detail?: string } | null;
@@ -47,14 +49,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(!sb);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [notice, setNotice] = useState<AuthState["notice"]>(null);
   const steamHandled = useRef(false);
 
   const loadProfile = useCallback(
     async (uid: string | undefined) => {
-      if (!sb || !uid) return setProfile(null);
-      const { data } = await sb.from("profiles").select("*").eq("id", uid).maybeSingle();
+      if (!sb || !uid) {
+        setProfile(null);
+        setIsAdmin(false);
+        return;
+      }
+      const [{ data }, adm] = await Promise.all([sb.from("profiles").select("*").eq("id", uid).maybeSingle(), sb.rpc("is_admin", { uid })]);
       setProfile((data as Profile) ?? null);
+      setIsAdmin(adm.data === true);
     },
     [sb],
   );
@@ -103,6 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       session,
       user: session?.user ?? null,
       profile,
+      isAdmin,
       provider: session ? (session.user.app_metadata?.steam_id ? "steam" : "email") : null,
       notice,
       clearNotice: () => setNotice(null),
@@ -112,7 +121,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setProfile(null);
       },
     }),
-    [sb, ready, session, profile, notice, loadProfile],
+    [sb, ready, session, profile, isAdmin, notice, loadProfile],
   );
 
   return (

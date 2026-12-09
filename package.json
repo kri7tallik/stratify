@@ -10,7 +10,8 @@
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
-    "validate": "tsx --tsconfig tsconfig.json scripts/validate.ts"
+    "validate": "tsx --tsconfig tsconfig.json scripts/validate.ts && tsx --tsconfig tsconfig.json scripts/gen-seed.ts --check",
+    "seed:gen": "tsx --tsconfig tsconfig.json scripts/gen-seed.ts"
   },
   "keywords": [],
   "author": "",

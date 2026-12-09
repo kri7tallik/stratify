@@ -88,7 +88,11 @@ jobs:
             uri_allow_list: ($site + "**,http://localhost:1420/**"),
             mailer_autoconfirm: true,
             password_min_length: 8,
-            external_email_enabled: true
+            password_required_characters: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ:0123456789",
+            external_email_enabled: true,
+            mfa_totp_enroll_enabled: true,
+            mfa_totp_verify_enabled: true,
+            mfa_max_enrolled_factors: 10
           }' > /tmp/auth.json
           code=$(curl -sS -o /tmp/out.json -w '%{http_code}' -X PATCH \
             "https://api.supabase.com/v1/projects/$REF/config/auth" \

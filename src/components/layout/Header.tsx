@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Command, Menu, Search, UserRound, X } from "lucide-react";
+import { Command, Menu, Search, ShieldCheck, UserRound, X } from "lucide-react";
 import { NAV_MAIN, NAV_SECONDARY } from "./nav";
 import { cn } from "@/lib/cn";
 import { useAppStore, type ThemePref } from "@/store/useAppStore";
@@ -90,6 +90,7 @@ function AccountButton() {
 
 /** Popover with secondary pages, language and theme preference. On phones it also lists every page. */
 function MoreMenu() {
+  const { isAdmin } = useAuth();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const loc = useLocation();
@@ -141,6 +142,7 @@ function MoreMenu() {
               {NAV_SECONDARY.map(({ to, key, icon: Icon }) => (
                 <MenuLink key={to} to={to} icon={Icon} label={t(key)} />
               ))}
+              {isAdmin && <MenuLink to="/admin" icon={ShieldCheck} label={t("nav.admin")} />}
             </div>
             <div className="my-1 h-px bg-line" />
             <div className="space-y-2 p-2">

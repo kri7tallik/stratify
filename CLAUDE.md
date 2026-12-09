@@ -21,6 +21,22 @@ Tactics, Pro Playbook, Training, Match prep, Progress and the old Dashboard are 
 - Email confirmation is OFF (autoconfirm) because the default Supabase SMTP is heavily rate-limited; add custom SMTP before turning it on. Password reset uses the same mailer.
 - Frontend: `src/lib/supabase.ts` (PKCE, `detectSessionInUrl`), `features/auth` (AuthProvider + Login/Register/Reset), `features/account/MePage.tsx`, `features/lookup` (LookupSearch, LookupPage, PlayerPage, api.ts, ranks.ts), `features/home/HomePage.tsx`.
 
+### Admin panel & editable content (Dec 2026)
+- **Lineups and sources live in the database** (`public.grenades`, `public.sources`) and are edited at `/admin` (link in the header "More" menu for admins). `src/data/grenades*.ts` + `src/data/sources.ts` are now only the **seed and offline fallback**.
+  - `scripts/gen-seed.ts` → `supabase/migrations/0004_seed_content.sql` (`npm run seed:gen`; `npm run validate` fails if it's stale). Inserts are `ON CONFLICT DO NOTHING`, so admin edits are never overwritten and new code lineups appear on the next backend deploy.
+  - Prefer adding/editing lineups in the admin panel. Only touch `src/data` for bulk imports, then `npm run seed:gen`.
+- `grenades` row: typed columns + `content` jsonb `{en:{title,position,aim,purpose,instructions[],note?}, ru:{…}, uk:{…}}` (EN required, RU/UK fall back per field) + `meta` jsonb (source provenance). Soft delete = `deleted_at`; draft = `published=false`. Mapping in `src/services/catalog.ts` (`rowToGrenade`, `fetchCatalog`).
+- **Security** (`supabase/migrations/0003_admin.sql`):
+  - RLS everywhere. Public reads only published rows. Writes require `is_admin_mfa()` = in `public.admins` **and** session `aal2` (TOTP 2FA). The UI gate is `src/features/admin/MfaGate.tsx`; the DB is the real guard.
+  - Server-side validation trigger `grenades_validate`: https-only image/source URLs, YouTube-only video, source must exist, text length limits, known maps/enums, tag format. Client mirrors it in `features/admin/validate.ts`.
+  - `admin_audit` log (trigger on grenades/sources/admins), visible in the panel. Can't remove the last admin. Admins are added by username (`admin_grant` RPC) — first admin bootstrapped in `0005_bootstrap_admin.sql` (account "123").
+  - Storage bucket `lineups` (public read, admin-only write, images ≤5 MB jpeg/png/webp/gif).
+  - Users can't rename themselves or self-verify Steam; per-user data has size limits; lookup history trimmed to 50.
+  - Production builds get a CSP `<meta>` (vite.config.ts `csp()`): scripts only from self, network only to our Supabase project. No inline scripts (theme bootstrap is `public/theme-init.js`). Never add `dangerouslySetInnerHTML`.
+  - Edge Function CORS only for the site origin, localhost:1420 and Tauri.
+- Admin UI: `src/features/admin/*` (AdminPage tabs → GrenadesAdmin list, GrenadeEditor with radar click-to-pick, EN/RU/UK tabs, image upload/URL, live preview; SourcesAdmin; AdminsAdmin; AuditAdmin). Texts are `adm.*` keys.
+- Test migrations locally with PGlite (see the stubs approach in the Dec 2026 session): run every migration twice to prove idempotency.
+
 ## Stack
 Vite 5 + React 18 + TypeScript (strict, noUnusedLocals) + Tailwind 3 + framer-motion + zustand (persist key `stratify.state`, version 1) + HashRouter with lazy routes + lucide-react. Optional Supabase (remote catalog + cloud progress). Desktop shell: Tauri 2.
 

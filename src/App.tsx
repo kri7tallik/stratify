@@ -17,6 +17,12 @@ const LoginPage = lazy(() => import("@/features/auth/AuthPages").then((m) => ({ 
 const RegisterPage = lazy(() => import("@/features/auth/AuthPages").then((m) => ({ default: m.RegisterPage })));
 const ResetPage = lazy(() => import("@/features/auth/AuthPages").then((m) => ({ default: m.ResetPage })));
 const MePage = lazy(() => import("@/features/account/MePage").then((m) => ({ default: m.MePage })));
+const AdminPage = lazy(() => import("@/features/admin/AdminPage").then((m) => ({ default: m.AdminPage })));
+const GrenadesAdmin = lazy(() => import("@/features/admin/GrenadesAdmin").then((m) => ({ default: m.GrenadesAdmin })));
+const GrenadeEditor = lazy(() => import("@/features/admin/GrenadeEditor").then((m) => ({ default: m.GrenadeEditor })));
+const SourcesAdmin = lazy(() => import("@/features/admin/SourcesAdmin").then((m) => ({ default: m.SourcesAdmin })));
+const AdminsAdmin = lazy(() => import("@/features/admin/AdminsAdmin").then((m) => ({ default: m.AdminsAdmin })));
+const AuditAdmin = lazy(() => import("@/features/admin/AuditAdmin").then((m) => ({ default: m.AuditAdmin })));
 const PulsePage = lazy(() => import("@/features/pulse/PulsePage").then((m) => ({ default: m.PulsePage })));
 const SettingsPage = lazy(() => import("@/features/settings/SettingsPage").then((m) => ({ default: m.SettingsPage })));
 
@@ -42,6 +48,13 @@ export function App() {
               <Route path="favorites" element={<FavoritesPage />} />
               <Route path="library" element={<LibraryPage />} />
               <Route path="settings" element={<SettingsPage />} />
+              <Route path="admin" element={<AdminPage />}>
+                <Route index element={<GrenadesAdmin />} />
+                <Route path="grenade/:id" element={<GrenadeEditor />} />
+                <Route path="sources" element={<SourcesAdmin />} />
+                <Route path="admins" element={<AdminsAdmin />} />
+                <Route path="audit" element={<AuditAdmin />} />
+              </Route>
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>
