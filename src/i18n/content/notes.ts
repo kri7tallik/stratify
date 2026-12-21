@@ -1,6 +1,6 @@
 import type { Lang } from "..";
 import { OLD_BLAST, OLD_CI } from "@/data/grenades";
-import { NOTE_ANUBIS_2025, NOTE_CACHE_2025, NOTE_HE_2024, NOTE_NO_THROW, NOTE_TRAIN_2024, NOTE_VIDEO_ONLY } from "@/data/grenades.fresh";
+import { NOTE_ANUBIS_2025, NOTE_CACHE_2025, NOTE_HE_2024, NOTE_NO_THROW, NOTE_OWN, NOTE_TRAIN_2024, NOTE_VIDEO_ONLY } from "@/data/grenades.fresh";
 
 /**
  * Translations of verification notes shared by many items, keyed by the English note.
@@ -38,5 +38,9 @@ export const SHARED_NOTES: Record<string, Partial<Record<Lang, string>>> = {
   [NOTE_VIDEO_ONLY]: {
     ru: "Текст пересказан с bo3.gg; источник показывает бросок в видео, а не на скринах — посмотри его перед игрой.",
     uk: "Текст переказано з bo3.gg; джерело показує кидок у відео, а не на скрінах — подивись його перед грою.",
+  },
+  [NOTE_OWN]: {
+    ru: "Своя раскидка (скрины прицела — kri7tallik); скрин результата — из гайда Refrag 2025 по Mirage.",
+    uk: "Власна раскидка (скріни прицілу — kri7tallik); скрін результату — з гайду Refrag 2025 по Mirage.",
   },
 };

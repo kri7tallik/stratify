@@ -272,6 +272,15 @@ export const SOURCES: Source[] = [
       "Structure assembled by STRATIFY from the cited sources (e.g. splitting a routine into blocks). Not a pro source on its own.",
   },
   {
+    id: "kri7tallik",
+    name: "kri7tallik — own lineups",
+    kind: "user",
+    url: "",
+    author: "kri7tallik",
+    publisher: "STRATIFY",
+    description: "Lineups recorded and tested in game by the STRATIFY owner.",
+  },
+  {
     id: "user",
     name: "My notes",
     kind: "user",

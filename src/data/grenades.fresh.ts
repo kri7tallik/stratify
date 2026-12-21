@@ -17,12 +17,15 @@ const m = (sourceId: string, status: SourceMeta["status"] = "verified", note?: s
 const RF = "https://refrag.gg/cdn-cgi/imagedelivery/5wML_ikJr-qv52ESeLE6CQ/wordpress.refrag.gg/";
 const rf = (path: string, kind: LineupImage["kind"]): LineupImage => ({ src: `${RF}${path}/public`, kind, credit: "Refrag" });
 const cp = (file: string, kind: LineupImage["kind"]): LineupImage => ({ src: `https://cs2pulse.com/wp-content/uploads/2024/07/${file}`, kind, credit: "CS2 Pulse" });
+const own = (file: string, kind: LineupImage["kind"]): LineupImage => ({ src: `https://kri7tallik.github.io/stratify/lineups/${file}.webp`, kind, credit: "kri7tallik" });
+const WINDOW_RESULT = rf("2025/03/Mirage-Window-Smoke.jpg", "result");
 const eg = (name: string, kind: LineupImage["kind"]): LineupImage => ({ src: `https://media.esports.gg/uploads/2024/11/${name}-1024x576.jpg`, kind, credit: "esports.gg" });
 const bo = (path: string): LineupImage => ({ src: `https://files.bo3.gg/uploads/image/${path}`, kind: "aim", credit: "bo3.gg" });
 
 export const NOTE_HE_2024 = "Lineup first published in July 2024 (page updated July 2025). The aim screenshot also shows where to stand — re-test in Practice.";
 export const NOTE_ANUBIS_2025 = "Published Feb 2025, before Anubis returned to the pool in Jan 2026 with clipping changes — re-test in Practice.";
 export const NOTE_CACHE_2025 = "Published July 2025 for the pre-release CS2 Cache. Cache was reworked and patched several times in 2026 — re-test in Practice.";
+export const NOTE_OWN = "Own lineup (aim screenshots by kri7tallik); the landing shot is from Refrag's 2025 Mirage guide.";
 export const NOTE_TRAIN_2024 = "Published Nov 2024 when Train came to CS2; the map layout is the same, but re-test after geometry patches.";
 export const NOTE_VIDEO_ONLY = "Text paraphrased from bo3.gg; the source shows the throw in a video, not screenshots — watch it before using.";
 export const NOTE_NO_THROW = "The source doesn't say which throw to use — check it in Practice.";
@@ -589,5 +592,39 @@ export const FRESH_GRENADES: Grenade[] = [
     throwType: "run-throw", purpose: "Blocks CTs rushing from spawn into B positions early — fire lands on Cimento.", difficulty: "medium", tags: ["anti-rush"],
     videoUrl: "https://www.youtube.com/watch?v=-T9qQUHQFCo",
     meta: m("bo3-overpass-molly", "partial", NOTE_VIDEO_ONLY),
+  },
+
+  // ───────────── MIRAGE · kri7tallik own insta Window smokes (Dec 2026) ─────────────
+  {
+    id: "mir-own-window-1", title: "Insta Window smoke from T Spawn #1", map: "mirage", side: "T", type: "smoke", fromId: "tspawn", toId: "window",
+    position: "T Spawn — match your view to the screenshot", aim: "Green crosshair dot on the right end of the balcony railing, where it meets the wall with the ivy",
+    instructions: ["Stand in T Spawn so your view matches the screenshot.", "Put the crosshair on the point from the screenshot.", "Hold W and throw the smoke (left click) while moving."],
+    throwType: "run-throw", purpose: "Instant Window smoke right off the spawn: blocks the Window player's view of mid.", difficulty: "easy", tags: ["mid control", "insta"],
+    images: [own("mirage/insta-window-1-aim", "aim"), WINDOW_RESULT],
+    meta: { sourceId: "kri7tallik", author: "kri7tallik", status: "verified", checkedAt: "2026-12-21", note: NOTE_OWN },
+  },
+  {
+    id: "mir-own-window-2", title: "Insta Window smoke from T Spawn #2", map: "mirage", side: "T", type: "smoke", fromId: "tspawn", toId: "window",
+    position: "T Spawn — match your view to the screenshot", aim: "Green crosshair dot on the bottom of the balcony railing, just left of the carpet",
+    instructions: ["Stand in T Spawn so your view matches the screenshot.", "Put the crosshair on the point from the screenshot.", "Hold W and throw the smoke (left click) while moving."],
+    throwType: "run-throw", purpose: "Instant Window smoke right off the spawn: blocks the Window player's view of mid.", difficulty: "easy", tags: ["mid control", "insta"],
+    images: [own("mirage/insta-window-2-aim", "aim"), WINDOW_RESULT],
+    meta: { sourceId: "kri7tallik", author: "kri7tallik", status: "verified", checkedAt: "2026-12-21", note: NOTE_OWN },
+  },
+  {
+    id: "mir-own-window-3", title: "Insta Window smoke from T Spawn #3", map: "mirage", side: "T", type: "smoke", fromId: "tspawn", toId: "window",
+    position: "T Spawn — match your view to the screenshot", aim: "Green crosshair dot on the upper-left part of the carpet — use the zoomed shot for the exact pixel",
+    instructions: ["Stand in T Spawn so your view matches the screenshot.", "Put the crosshair on the point from the screenshot.", "Hold W and throw the smoke (left click) while moving."],
+    throwType: "run-throw", purpose: "Instant Window smoke right off the spawn: blocks the Window player's view of mid.", difficulty: "easy", tags: ["mid control", "insta"],
+    images: [own("mirage/insta-window-3-aim", "aim"), own("mirage/insta-window-3-zoom", "aim"), WINDOW_RESULT],
+    meta: { sourceId: "kri7tallik", author: "kri7tallik", status: "verified", checkedAt: "2026-12-21", note: NOTE_OWN },
+  },
+  {
+    id: "mir-own-window-4", title: "Insta Window smoke from T Spawn #4", map: "mirage", side: "T", type: "smoke", fromId: "tspawn", toId: "window",
+    position: "T Spawn — match your view to the screenshot", aim: "Green crosshair dot on just left of the small shuttered window on the beige wall",
+    instructions: ["Stand in T Spawn so your view matches the screenshot.", "Put the crosshair on the point from the screenshot.", "Hold W and throw the smoke (left click) while moving."],
+    throwType: "run-throw", purpose: "Instant Window smoke right off the spawn: blocks the Window player's view of mid.", difficulty: "easy", tags: ["mid control", "insta"],
+    images: [own("mirage/insta-window-4-aim", "aim"), WINDOW_RESULT],
+    meta: { sourceId: "kri7tallik", author: "kri7tallik", status: "verified", checkedAt: "2026-12-21", note: NOTE_OWN },
   },
 ];
